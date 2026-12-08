@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Эко-игра · Экологические проблемы современного общества</title>
+<meta name="description" content="Интерактивная игра «Верю — не верю» и квиз по проекту «Экологические проблемы современного общества», КБТУ 2026">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#FAFAF8; --ink:#111318; --muted:#5B606B; --blue:#3E5BF6; --blue-d:#1F3BE0;
+  --lime:#D4F55A; --gray:#ECEDF0; --line:#DADBE0; --white:#FBFBFF; --bad:#C8361C;
+  --r:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Onest',Arial,sans-serif;font-size:18px;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 48px;min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 32px}
+.tag{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:999px;white-space:nowrap}
+.label,.mono{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.mono{margin:0 0 12px}
+body.blue-bg{background:linear-gradient(135deg,#1F3BE0 0%,#3F5EF7 55%,#2A47EC 100%);background-attachment:fixed;color:var(--white)}
+.blue-bg .tag{background:var(--white);color:var(--blue-d)}
+.blue-bg .label{color:#F4F6FF}
+h1,h2,h3{font-weight:500;letter-spacing:-.02em;margin:0}
+.hl{background:var(--lime);color:var(--ink);padding:0 .25em .06em;border-radius:.22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.screen{display:none;flex:1;flex-direction:column}
+.screen.active{display:flex;animation:rise .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.btn{border:0;border-radius:999px;padding:16px 28px;font-size:18px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:12px;transition:transform .15s ease}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.opt:focus-visible,.seg button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn-lime{background:var(--lime);color:var(--ink)}
+.btn-ink{background:var(--ink);color:var(--bg)}
+.btn-blue{background:var(--blue);color:var(--white)}
+.btn-ghost{background:transparent;color:inherit;border:2px solid currentColor}
+.btn-big{font-size:22px;padding:20px 34px}
+.arr{font-family:'JetBrains Mono',monospace}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.title{font-size:clamp(32px,4.6vw,56px);line-height:1.12;margin:0 0 24px}
+.card{border-radius:var(--r);padding:28px;display:flex;flex-direction:column;gap:12px}
+.card h3{font-size:clamp(24px,2.6vw,32px);line-height:1.2}
+.card p{margin:0}
+.c-blue{background:var(--blue);color:var(--white)}
+.c-blue p,.c-blue .mono{color:#F4F6FF}
+.c-lime{background:var(--lime);color:var(--ink)}
+.c-lime .mono{color:#2A2F1E}
+.c-line{background:var(--white);border:2px solid var(--ink)}
+.c-gray{background:var(--gray)}
+.c-glass{background:rgba(251,251,255,.12);border:1.5px solid rgba(251,251,255,.4);color:var(--white)}
+.c-glass p,.c-glass .mono{color:#F4F6FF}
+.foot{margin-top:32px;font-size:14px;color:var(--muted)}
+.blue-bg .foot{color:#DCE3FF}
+.spacer{flex:1}
+kbd{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--gray);color:var(--ink);border-radius:8px;padding:2px 8px;border:1px solid var(--line)}
+
+/* home */
+.hero{display:flex;flex-direction:column;gap:20px;padding:8px 0 32px}
+.hero h1{font-size:clamp(40px,6.6vw,84px);line-height:1.08;max-width:980px}
+.hero p{font-size:clamp(18px,2.1vw,23px);color:#F4F6FF;max-width:720px;margin:0}
+.modes{display:grid;grid-template-columns:1fr;gap:16px}
+@media (min-width:860px){.modes{grid-template-columns:1.2fr 1fr}}
+.modes .card{min-height:260px}
+
+/* setup */
+.seg{display:inline-flex;background:var(--gray);border-radius:999px;padding:6px;gap:6px;margin:0 0 20px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:12px 22px;font-size:17px;font-weight:600;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--lime)}
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-weight:600}
+.nums{display:flex;gap:16px;flex-wrap:wrap}
+input[type=number]{width:140px;font-size:28px;font-weight:600;padding:12px 16px;border:2px solid var(--ink);border-radius:18px;background:var(--white);color:var(--ink)}
+textarea{width:100%;min-height:200px;font-size:18px;padding:14px 16px;border:2px solid var(--ink);border-radius:18px;background:var(--white);color:var(--ink);resize:vertical}
+.hint{font-size:15px;color:var(--muted);margin:0}
+
+/* game */
+.progress{display:flex;align-items:center;gap:14px;margin:0 0 24px}
+.progress .mono{margin:0;white-space:nowrap}
+.track{flex:1;height:10px;background:var(--gray);border-radius:999px;overflow:hidden}
+.fill{height:100%;background:var(--blue);border-radius:999px;transition:width .35s ease}
+.ggrid{display:grid;grid-template-columns:1fr;gap:20px;flex:1}
+@media (min-width:980px){.ggrid{grid-template-columns:1.25fr 1fr}}
+.statement{font-size:clamp(30px,3.9vw,52px);line-height:1.16;font-weight:500;letter-spacing:-.02em}
+.steps{display:flex;flex-direction:column;gap:16px}
+.step-hint{font-size:18px;color:var(--muted);margin:0}
+.picked{font-size:clamp(34px,4.4vw,56px);font-weight:600;letter-spacing:-.02em;line-height:1.08;min-height:1.1em}
+.picked.spin{opacity:.75}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .btn{width:100%}
+.reveal .verdict{font-family:'JetBrains Mono',monospace;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.reveal .truth{font-size:clamp(26px,3vw,36px);font-weight:600;line-height:1.15;color:var(--white)}
+.reveal .src{font-size:14px;color:#DCE3FF}
+.hidden{display:none!important}
+.keys{font-size:14px;color:var(--muted);margin-top:16px}
+
+/* quiz */
+.qgrid{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:900px){.qgrid{grid-template-columns:1.1fr 1fr;align-items:start}}
+.qcard h2{font-size:clamp(26px,3.4vw,40px);line-height:1.15}
+.opts{display:grid;gap:12px}
+.opt{width:100%;text-align:left;background:var(--gray);color:var(--ink);border:2px solid transparent;border-radius:22px;padding:18px 20px;font-size:19px;font-weight:500;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.opt:hover:not([disabled]){border-color:var(--ink)}
+.opt .mark{font-family:'JetBrains Mono',monospace;font-size:14px;white-space:nowrap}
+.opt.correct{background:var(--lime);border-color:var(--ink)}
+.opt.wrong{background:var(--white);border-color:var(--bad);color:var(--bad)}
+.opt[disabled]{cursor:default}
+.explain{margin-top:16px;display:none}
+.explain.show{display:flex;animation:rise .35s ease both}
+.explain .src{font-size:14px;color:#DCE3FF}
+.res{display:grid;grid-template-columns:1fr;gap:20px}
+@media (min-width:900px){.res{grid-template-columns:1fr 1fr}}
+.big{font-size:clamp(64px,10vw,120px);font-weight:600;letter-spacing:-.04em;line-height:1}
+.pledges{display:grid;gap:10px}
+.pledge{background:var(--white);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:14px 20px;font-size:17px;font-weight:500;text-align:left}
+.pledge.on{background:var(--ink);color:var(--lime)}
+.pledge-out{display:none;font-size:22px;font-weight:600}
+.pledge-out.show{display:block}
+
+/* QR overlay */
+.overlay{position:fixed;inset:0;background:rgba(17,19,24,.82);display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+.overlay.show{display:flex}
+.qrbox{background:var(--white);color:var(--ink);border-radius:32px;padding:32px;text-align:center;max-width:520px;width:100%}
+.qrbox h3{font-size:30px;margin:0 0 8px}
+.qrbox p{margin:0 0 20px;color:var(--muted)}
+#qr{display:flex;justify-content:center;margin:0 auto 20px}
+#qr img,#qr canvas{width:min(360px,70vw)!important;height:auto!important}
+.url{font-family:'JetBrains Mono',monospace;font-size:14px;word-break:break-all;background:var(--gray);border-radius:14px;padding:10px 14px;margin:0 0 20px}
+@media (prefers-reduced-motion:reduce){.screen.active,.explain.show{animation:none}.fill{transition:none}}
+</style>
+</head>
+<body class="blue-bg">
+<div class="wrap">
+  <div class="topbar"><span class="tag" id="tag">Эко-игра</span><span class="label">↳ Экология · КБТУ 2026</span></div>
+
+  <!-- HOME -->
+  <section class="screen active" id="s-home" aria-labelledby="h-home">
+    <div class="hero">
+      <h1 id="h-home">Проверим, чему вы <span class="hl">верите</span> об экологии?</h1>
+      <p>Короткая игра по нашему исследованию: климат, отходы, Арал, биоразнообразие и опрос студентов КБТУ.</p>
+    </div>
+    <div class="modes">
+      <div class="card c-lime">
+        <p class="mono">Игра на экране · ~3 минуты</p>
+        <h3>Верю — не верю</h3>
+        <p>6 утверждений о Казахстане. Зал голосует руками, а кто отвечает — решает случайный выбор: по местам в аудитории или по списку имён.</p>
+        <div class="spacer"></div>
+        <div class="btns"><button class="btn btn-ink btn-big" id="toSetup">Начать игру <span class="arr">→</span></button></div>
+      </div>
+      <div class="card c-glass">
+        <p class="mono">Бонус · на телефоне</p>
+        <h3>Эко-квиз из 8 вопросов</h3>
+        <p>Каждый проходит сам по QR-коду и получает свой результат и «эко-обещание».</p>
+        <div class="spacer"></div>
+        <div class="btns">
+          <button class="btn btn-lime" id="toQuiz">Пройти квиз <span class="arr">→</span></button>
+          <button class="btn btn-ghost" id="showqr">QR-код <span class="arr">↗</span></button>
+        </div>
+      </div>
+    </div>
+    <p class="foot">Проект по русскому языку «Экологические проблемы современного общества». Команда: Камал Жансерик, Тилектес Исмаил, Тайджума Мадина, Айбек Камбарбек.</p>
+  </section>
+
+  <!-- SETUP -->
+  <section class="screen" id="s-setup" aria-labelledby="h-setup">
+    <h2 class="title" id="h-setup">Как выбираем, <span class="hl">кто отвечает?</span></h2>
+    <div class="seg" role="group" aria-label="Способ выбора">
+      <button type="button" id="modeSeats" aria-pressed="true">По местам</button>
+      <button type="button" id="modeNames" aria-pressed="false">По списку имён</button>
+    </div>
+    <div class="card c-line" id="paneSeats">
+      <div class="nums">
+        <div class="field"><label for="rows">Рядов в аудитории</label><input type="number" id="rows" min="1" max="30" value="5"></div>
+        <div class="field"><label for="seats">Мест в ряду</label><input type="number" id="seats" min="1" max="30" value="6"></div>
+      </div>
+      <p class="hint">Ряды считаем от доски, места — слева направо (если смотреть из зала). Одно и то же место два раза не выпадет.</p>
+    </div>
+    <div class="card c-line hidden" id="paneNames">
+      <div class="field"><label for="names">Имена — по одному в строке</label>
+        <textarea id="names" placeholder="Айгерим&#10;Данияр&#10;Алия&#10;…"></textarea></div>
+      <p class="hint">Можно вставить список группы. Каждое имя выпадет только один раз.</p>
+    </div>
+    <div class="btns" style="margin-top:20px">
+      <button class="btn btn-ink btn-big" id="startGame">Поехали <span class="arr">→</span></button>
+      <button class="btn btn-ghost" id="backHome">Назад</button>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="s-game">
+    <div class="progress"><span class="mono" id="gnum">01 / 06</span><div class="track" aria-hidden="true"><div class="fill" id="gfill" style="width:0"></div></div><span class="mono" id="gscore">Зал: 0</span></div>
+    <div class="ggrid">
+      <div class="card c-line">
+        <p class="mono" id="gtopic">Утверждение</p>
+        <div class="spacer"></div>
+        <p class="statement" id="gtext">Утверждение</p>
+        <div class="spacer"></div>
+        <p class="step-hint" id="gvote">Поднимите руки: кто <b>верит</b>? А кто <b>не верит</b>?</p>
+      </div>
+      <div class="steps" aria-live="polite">
+        <div class="card c-lime" id="pickCard">
+          <p class="mono">Кто отвечает</p>
+          <p class="picked" id="picked">?</p>
+          <button class="btn btn-ink" id="pickBtn">Выбрать отвечающего <span class="arr">↻</span></button>
+        </div>
+        <div class="card c-gray hidden" id="answerCard">
+          <p class="mono">Что ответил участник?</p>
+          <div class="two">
+            <button class="btn btn-blue btn-big" id="ansTrue">Верю</button>
+            <button class="btn btn-ink btn-big" id="ansFalse">Не верю</button>
+          </div>
+        </div>
+        <div class="card c-blue reveal hidden" id="revealCard">
+          <p class="verdict" id="gverdict"></p>
+          <p class="truth" id="gtruth"></p>
+          <p id="gex"></p>
+          <p class="src" id="gsrc"></p>
+          <div><button class="btn btn-lime" id="gnext">Дальше <span class="arr">→</span></button></div>
+        </div>
+      </div>
+    </div>
+    <p class="keys">Клавиши для ведущего: <kbd>Пробел</kbd> — выбрать отвечающего · <kbd>1</kbd> — верю · <kbd>2</kbd> — не верю · <kbd>→</kbd> — дальше</p>
+  </section>
+
+  <!-- GAME FINAL -->
+  <section class="screen" id="s-final">
+    <h2 class="title">Зал угадал <span class="hl" id="fscore">0 из 6</span></h2>
+    <div class="res">
+      <div class="card c-blue">
+        <p class="mono">Итог игры</p>
+        <div class="big" id="fbig">0 / 6</div>
+        <p id="ftext"></p>
+      </div>
+      <div class="card c-line">
+        <p class="mono">Главный вывод</p>
+        <h3>91% студентов считают экологию важной, но всегда сортируют мусор лишь 9%.</h3>
+        <p style="color:var(--muted)">Знать факты — первый шаг. Второй — поменять одну привычку. Пройдите квиз на телефоне и выберите своё эко-обещание.</p>
+        <div class="spacer"></div>
+        <div class="btns"><button class="btn btn-ink" id="finalQr">QR-код квиза <span class="arr">↗</span></button><button class="btn btn-ghost" id="finalHome">На главную</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="screen" id="s-quiz">
+    <div class="progress"><span class="mono" id="pnum">01 / 08</span><div class="track" aria-hidden="true"><div class="fill" id="pfill" style="width:0"></div></div><span class="mono" id="pscore">0 баллов</span></div>
+    <div class="qgrid">
+      <div class="card c-line qcard">
+        <p class="mono" id="qtopic">Климат</p>
+        <h2 id="qtext">Вопрос</h2>
+      </div>
+      <div aria-live="polite">
+        <div class="opts" id="opts" role="group" aria-label="Варианты ответа"></div>
+        <div class="card c-blue explain" id="explain">
+          <p class="mono" id="verdict"></p>
+          <p id="etext"></p>
+          <p class="src" id="esrc"></p>
+          <div><button class="btn btn-lime" id="next">Дальше <span class="arr">→</span></button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ RESULT -->
+  <section class="screen" id="s-result">
+    <h2 class="title">Твой результат: <span class="hl" id="rtier" style="white-space:nowrap">Эко-эксперт</span></h2>
+    <div class="res">
+      <div class="card c-blue">
+        <p class="mono">Правильных ответов</p>
+        <div class="big" id="rscore">8 / 8</div>
+        <p id="rtext">Текст</p>
+      </div>
+      <div class="card c-line">
+        <h3>Дай одно эко-обещание</h3>
+        <p style="color:var(--muted)">Выбери, что ты готов делать уже с этой недели. Сделай скриншот — и проверь себя через месяц.</p>
+        <div class="pledges" id="pledges"></div>
+        <p class="pledge-out" id="pledgeOut"></p>
+      </div>
+    </div>
+    <div class="btns" style="margin-top:20px">
+      <button class="btn btn-ink" id="again">Пройти ещё раз <span class="arr">↺</span></button>
+      <button class="btn btn-ghost" id="quizHome">На главную</button>
+    </div>
+    <p class="foot">Источники: ВМО (2026); РГП «Казгидромет»; Минэкологии РК (Kapital.kz, Inbusiness.kz); Kazinform; 24KZ; WWF Living Planet Report 2024; опрос студентов КБТУ (45 респондентов).</p>
+  </section>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="qrh">
+  <div class="qrbox">
+    <h3 id="qrh">Сканируй и играй</h3>
+    <p>Открой камеру телефона и наведи на код</p>
+    <div id="qr"></div>
+    <div class="url" id="qrurl"></div>
+    <button class="btn btn-ink" id="closeqr">Закрыть</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  document.body.classList.toggle('blue-bg', id==='s-home');
+  const tags={'s-home':'Эко-игра','s-setup':'Настройка','s-game':'Верю — не верю','s-final':'Итог','s-quiz':'Квиз','s-result':'Результат'};
+  $('tag').textContent = tags[id];
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+}
+
+/* ---------- ВЕРЮ — НЕ ВЕРЮ ---------- */
+const S = [
+  {topic:"Климат", text:"Казахстан теплеет почти в два раза быстрее, чем планета в среднем.", truth:true,
+   ex:"Средняя температура в Казахстане растёт на +0,36 °C за 10 лет, а в среднем по Земле — на +0,19 °C.",
+   src:"РГП «Казгидромет», бюллетень мониторинга климата за 2024 год"},
+  {topic:"Отходы", text:"В Казахстане перерабатывается больше половины бытовых отходов.", truth:false,
+   ex:"В 2024 году переработали лишь 25,8% отходов — при плане 30%. Остальное в основном вывозится на полигоны.",
+   src:"Министерство экологии РК (Kapital.kz, Inbusiness.kz)"},
+  {topic:"Аральское море", text:"Когда-то Арал был четвёртым по площади озером в мире.", truth:true,
+   ex:"В 1960-х годах Арал занимал четвёртое место в мире по площади. Сейчас Малый Арал спасают с помощью Кокаральской плотины.",
+   src:"24KZ «Как Казахстан спасает Северный Арал»"},
+  {topic:"Биоразнообразие", text:"Сайгаков в Казахстане сейчас меньше, чем 20 лет назад.", truth:false,
+   ex:"Наоборот: в 2003 году их было около 21 тысячи, а в 2026 году — почти 4,7 миллиона. Природу можно спасти!",
+   src:"Ассоциация сохранения биоразнообразия Казахстана (24KZ); Караван"},
+  {topic:"Отходы", text:"В Алматы каждый день образуется около 1 500 тонн мусора.", truth:true,
+   ex:"Да, около 1 500 тонн твёрдых бытовых отходов ежедневно. Их вывозят 20 компаний на 283 единицах спецтехники.",
+   src:"Управление экологии Алматы (Kazinform)"},
+  {topic:"Наш опрос", text:"Большинство студентов КБТУ в нашем опросе всегда сортируют мусор дома.", truth:false,
+   ex:"Всегда сортируют мусор только 9% из 45 опрошенных, хотя 91% считают экологические проблемы важными.",
+   src:"Опрос студентов КБТУ, 45 респондентов"}
+];
+let g=0, gscore=0, mode='seats', pool=[], stage='pick', spinning=false;
+
+function setMode(m){
+  mode=m;
+  $('modeSeats').setAttribute('aria-pressed', m==='seats');
+  $('modeNames').setAttribute('aria-pressed', m==='names');
+  $('paneSeats').classList.toggle('hidden', m!=='seats');
+  $('paneNames').classList.toggle('hidden', m!=='names');
+}
+function buildPool(){
+  if(mode==='names'){
+    const list=$('names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(list.length) return list;
+    setMode('seats');
+  }
+  const r=Math.max(1,Math.min(30,+$('rows').value||5)), s=Math.max(1,Math.min(30,+$('seats').value||6));
+  const out=[]; for(let a=1;a<=r;a++) for(let b=1;b<=s;b++) out.push('Ряд '+a+' · место '+b);
+  return out;
+}
+function renderRound(){
+  const it=S[g]; stage='pick';
+  $('gnum').textContent=pad(g+1)+' / '+pad(S.length);
+  $('gfill').style.width=(g/S.length*100)+'%';
+  $('gscore').textContent='Зал: '+gscore;
+  $('gtopic').textContent='Утверждение '+pad(g+1)+' · '+it.topic;
+  $('gtext').textContent='«'+it.text+'»';
+  $('picked').textContent='?';
+  $('pickBtn').disabled=false;
+  $('pickBtn').innerHTML='Выбрать отвечающего <span class="arr">↻</span>';
+  $('pickCard').classList.remove('hidden');
+  $('answerCard').classList.add('hidden');
+  $('revealCard').classList.add('hidden');
+}
+function pick(){
+  if(spinning || stage!=='pick') return;
+  if(!pool.length) pool=buildPool();
+  const idx=Math.floor(Math.random()*pool.length);
+  const winner=pool.splice(idx,1)[0];
+  const all=buildPool();
+  spinning=true; $('pickBtn').disabled=true; $('picked').classList.add('spin');
+  if(reduce){ land(winner); return; }
+  let t=0, delay=45;
+  (function tick(){
+    $('picked').textContent=all[Math.floor(Math.random()*all.length)];
+    t+=delay; delay*=1.12;
+    if(t<1700) setTimeout(tick,delay); else land(winner);
+  })();
+}
+function land(w){
+  $('picked').classList.remove('spin');
+  $('picked').textContent=w;
+  spinning=false; stage='answer';
+  $('pickBtn').disabled=false;
+  $('pickBtn').innerHTML='Выбрать другого <span class="arr">↻</span>';
+  $('answerCard').classList.remove('hidden');
+}
+function reroll(){ if(stage==='answer'){ stage='pick'; $('answerCard').classList.add('hidden'); pick(); } else pick(); }
+function answerGame(said){
+  if(stage!=='answer') return;
+  stage='reveal';
+  const it=S[g], ok=(said===it.truth);
+  if(ok) gscore++;
+  $('gscore').textContent='Зал: '+gscore;
+  $('gverdict').textContent = ok ? '✓ Верно! +1 залу' : '✗ Не угадали';
+  $('gtruth').textContent = it.truth ? 'Это правда.' : 'Это неправда.';
+  $('gex').textContent = it.ex;
+  $('gsrc').textContent = 'Источник: '+it.src;
+  $('gnext').innerHTML = (g===S.length-1?'Итог игры':'Следующее утверждение')+' <span class="arr">→</span>';
+  $('answerCard').classList.add('hidden');
+  $('pickBtn').disabled=true;
+  $('revealCard').classList.remove('hidden');
+  $('gnext').focus({preventScroll:true});
+}
+function nextRound(){
+  if(stage!=='reveal') return;
+  if(g<S.length-1){ g++; renderRound(); }
+  else finalScreen();
+}
+function finalScreen(){
+  $('gfill').style.width='100%';
+  $('fscore').textContent=gscore+' из '+S.length;
+  $('fbig').textContent=gscore+' / '+S.length;
+  $('ftext').textContent = gscore>=5 ? 'Отличный результат! Аудитория хорошо разбирается в экологии Казахстана.'
+    : gscore>=3 ? 'Неплохо! Некоторые факты удивили — значит, игра была не зря.'
+    : 'Многие факты оказались неожиданными. Теперь вы знаете больше!';
+  stage='done';
+  show('s-final');
+}
+
+$('toSetup').addEventListener('click',()=>show('s-setup'));
+$('backHome').addEventListener('click',()=>show('s-home'));
+$('modeSeats').addEventListener('click',()=>setMode('seats'));
+$('modeNames').addEventListener('click',()=>setMode('names'));
+$('startGame').addEventListener('click',()=>{ g=0; gscore=0; pool=buildPool(); renderRound(); show('s-game'); });
+$('pickBtn').addEventListener('click',reroll);
+$('ansTrue').addEventListener('click',()=>answerGame(true));
+$('ansFalse').addEventListener('click',()=>answerGame(false));
+$('gnext').addEventListener('click',nextRound);
+$('finalHome').addEventListener('click',()=>show('s-home'));
+document.addEventListener('keydown',e=>{
+  if(!$('s-game').classList.contains('active') || $('overlay').classList.contains('show')) return;
+  if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT') return;
+  if(e.code==='Space' && stage==='pick'){ e.preventDefault(); pick(); }
+  else if(e.key==='1') answerGame(true);
+  else if(e.key==='2') answerGame(false);
+  else if(e.key==='ArrowRight') nextRound();
+});
+
+/* ---------- КВИЗ НА ТЕЛЕФОНЕ ---------- */
+const Q = [
+  {topic:"Климат", q:"Во сколько раз быстрее планеты теплеет Казахстан?",
+   opts:["Так же, как вся планета","Почти в 2 раза быстрее","В 5 раз быстрее","Казахстан не теплеет"], a:1,
+   ex:"В Казахстане средняя температура растёт на +0,36 °C каждые 10 лет, а в среднем по Земле — на +0,19 °C.",
+   src:"РГП «Казгидромет», бюллетень мониторинга климата за 2024 год"},
+  {topic:"Климат", q:"Сколько самых тёплых лет за всю историю наблюдений пришлось на 2015–2025 годы?",
+   opts:["3","5","8","Все 11"], a:3,
+   ex:"Все одиннадцать лет с 2015 по 2025 год — самые тёплые за всю историю наблюдений. В 2025 году Земля была теплее доиндустриального уровня на 1,44 °C.",
+   src:"Всемирная метеорологическая организация (ВМО), 2026"},
+  {topic:"Отходы", q:"Какая доля бытовых отходов перерабатывается в Казахстане?",
+   opts:["Около 5%","Около 26%","Около 50%","Около 90%"], a:1,
+   ex:"В 2024 году переработали 25,8% отходов при плане 30%. Остальное в основном вывозится на полигоны.",
+   src:"Министерство экологии РК (Kapital.kz, Inbusiness.kz)"},
+  {topic:"Отходы", q:"Сколько тонн мусора образуется в Алматы каждый день?",
+   opts:["150 тонн","1 500 тонн","15 000 тонн","150 000 тонн"], a:1,
+   ex:"Ежедневно в Алматы образуется около 1 500 тонн твёрдых бытовых отходов.",
+   src:"Управление экологии Алматы (Kazinform)"},
+  {topic:"Аральское море", q:"Раньше от Аральска до моря было 70 км. А сколько сейчас?",
+   opts:["Всё ещё 70 км","45 км","17 км","Море вернулось к городу"], a:2,
+   ex:"После строительства Кокаральской плотины длиной 13 км (2005) уровень Малого Арала поднялся, и до моря теперь около 17 км.",
+   src:"24KZ «Как Казахстан спасает Северный Арал»; Nur.kz"},
+  {topic:"Биоразнообразие", q:"Сколько сайгаков насчитали в Казахстане в 2026 году?",
+   opts:["≈ 21 тысяча","≈ 470 тысяч","≈ 4,7 миллиона","≈ 47 миллионов"], a:2,
+   ex:"В 2003 году сайгаков оставалось около 21 тысячи, а в 2026 году — почти 4,7 миллиона. Это пример того, что природу можно спасти.",
+   src:"Ассоциация сохранения биоразнообразия Казахстана (24KZ); Караван"},
+  {topic:"Биоразнообразие", q:"На сколько в среднем сократились популяции диких животных в мире за 1970–2020 годы?",
+   opts:["На 13%","На 37%","На 73%","На 99%"], a:2,
+   ex:"По данным WWF, наблюдаемые популяции позвоночных животных сократились в среднем на 73% за 50 лет.",
+   src:"WWF, Living Planet Report 2024"},
+  {topic:"Наш опрос", q:"Угадай: сколько студентов КБТУ из нашего опроса всегда сортируют мусор дома?",
+   opts:["9%","35%","55%","91%"], a:0,
+   ex:"Только 9% всегда сортируют мусор, хотя 91% считают экологические проблемы важными. Понимают — но не всегда действуют.",
+   src:"Опрос студентов КБТУ, 45 респондентов"}
+];
+const PLEDGES=["Сортировать мусор","Отказаться от одноразового пластика","Экономить воду и электричество","Участвовать в субботнике или посадке деревьев"];
+let i=0, score=0;
+function word(n){const m=n%10,h=n%100;if(m===1&&h!==11)return'балл';if(m>=2&&m<=4&&(h<12||h>14))return'балла';return'баллов'}
+function render(){
+  const item=Q[i];
+  $('pnum').textContent=pad(i+1)+' / '+pad(Q.length);
+  $('pfill').style.width=(i/Q.length*100)+'%';
+  $('pscore').textContent=score+' '+word(score);
+  $('qtopic').textContent=item.topic;
+  $('qtext').textContent=item.q;
+  $('explain').classList.remove('show');
+  const box=$('opts'); box.innerHTML='';
+  item.opts.forEach((t,k)=>{
+    const b=document.createElement('button'); b.className='opt'; b.type='button';
+    b.innerHTML='<span></span><span class="mark"></span>'; b.firstChild.textContent=t;
+    b.addEventListener('click',()=>answer(k)); box.appendChild(b);
+  });
+}
+function answer(k){
+  const item=Q[i], btns=[...$('opts').children];
+  btns.forEach(b=>b.disabled=true);
+  const ok=k===item.a; if(ok) score++;
+  btns[item.a].classList.add('correct'); btns[item.a].querySelector('.mark').textContent='✓ верно';
+  if(!ok){btns[k].classList.add('wrong');btns[k].querySelector('.mark').textContent='✗ твой ответ';}
+  $('verdict').textContent=ok?'✓ Правильно!':'✗ Не совсем';
+  $('etext').textContent=item.ex; $('esrc').textContent='Источник: '+item.src;
+  $('next').innerHTML=(i===Q.length-1?'Узнать результат':'Дальше')+' <span class="arr">→</span>';
+  $('pscore').textContent=score+' '+word(score);
+  $('explain').classList.add('show');
+  $('next').focus({preventScroll:true});
+  $('explain').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+}
+function result(){
+  $('rscore').textContent=score+' / '+Q.length;
+  let tier,text;
+  if(score>=7){tier='Эко-эксперт';text='Отлично! Ты хорошо знаешь экологические проблемы Казахстана. Расскажи об этом друзьям.';}
+  else if(score>=4){tier='Эко-активист';text='Хороший результат! Ты знаешь главное, но некоторые цифры удивили — значит, квиз был не зря.';}
+  else{tier='Эко-новичок';text='Многое оказалось неожиданным? Это нормально — теперь ты знаешь больше, чем полчаса назад.';}
+  $('rtier').textContent=tier; $('rtext').textContent=text;
+  const pl=$('pledges'); pl.innerHTML=''; $('pledgeOut').classList.remove('show');
+  PLEDGES.forEach(p=>{
+    const b=document.createElement('button'); b.type='button'; b.className='pledge'; b.textContent=p; b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',()=>{
+      [...pl.children].forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});
+      b.classList.add('on'); b.setAttribute('aria-pressed','true');
+      $('pledgeOut').textContent='Моё обещание: '+p.toLowerCase()+'.'; $('pledgeOut').classList.add('show');
+    });
+    pl.appendChild(b);
+  });
+  show('s-result');
+}
+function startQuiz(){ i=0; score=0; render(); show('s-quiz'); }
+$('toQuiz').addEventListener('click',startQuiz);
+$('again').addEventListener('click',startQuiz);
+$('quizHome').addEventListener('click',()=>show('s-home'));
+$('next').addEventListener('click',()=>{ if(i<Q.length-1){i++;render();window.scrollTo({top:0,behavior:reduce?'auto':'smooth'})} else result(); });
+if(location.hash==='#quiz') startQuiz();
+
+/* ---------- QR ---------- */
+let qrMade=false;
+function openQR(){
+  const url=location.href.split('#')[0]+'#quiz';
+  $('qrurl').textContent=url;
+  if(!qrMade && window.QRCode){ new QRCode($('qr'),{text:url,width:360,height:360,colorDark:'#111318',colorLight:'#FBFBFF',correctLevel:QRCode.CorrectLevel.M}); qrMade=true; }
+  else if(!window.QRCode){ $('qr').textContent='QR-код не загрузился — используйте ссылку ниже.'; }
+  $('overlay').classList.add('show'); $('closeqr').focus();
+}
+$('showqr').addEventListener('click',openQR);
+$('finalQr').addEventListener('click',openQR);
+$('closeqr').addEventListener('click',()=>$('overlay').classList.remove('show'));
+$('overlay').addEventListener('click',e=>{ if(e.target.id==='overlay') $('closeqr').click(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && $('overlay').classList.contains('show')) $('closeqr').click(); });
+</script>
+</body>
+</html>
