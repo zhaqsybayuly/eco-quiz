@@ -230,11 +230,12 @@ const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Группа: Фамилия Имя */
 const GROUP = [
-  "Mukhamet Erkanat","Adiev Nurali","Tuimebai Zhandos","Shorman Nursezim","Aitzhan Nursultan",
-  "Kivanova Malika","Bauyrzhan Asylzhan","Usserova Yelana","Bilan Nurbol","Baidulla Meiirkhan",
-  "Talgat Nurali","Erik Beibarys","Sagydolla Amir","Kaldygulov Alikhan","Zhylkybai Tamerlan","Demzhanov Marlen"
+  "Адиев Нурали","Айтжан Нурсултан","Байдулла Мейирхан","Бауыржан Асылжан","Билан Нурбол",
+  "Демжанов Марлен","Ерик Бейбарыс","Жылкыбай Тамерлан","Калдыгулов Алихан","Киванова Малика",
+  "Мухамет Ерканат","Сагыдолла Амир","Талгат Нурали","Туймебай Жандос","Уссерова Елана","Шорман Нурсезим"
 ];
-const TEAM = ["Kamal Zhanserik","Tilektes Ismail","Taidzhuma Madina","Kambarbek Aibek"];
+const TEAM = ["Камал Жансерик","Камбарбек Айбек","Тайджума Мадина","Тилектес Исмаил"];
+const byName = (a,b) => a.localeCompare(b,'ru');
 
 const S = [
   {topic:"Климат", text:"Казахстан теплеет почти в два раза быстрее, чем планета в среднем.", truth:true,
@@ -273,6 +274,7 @@ function show(id){
 
 /* ---------- участники ---------- */
 function renderChips(){
+  people.sort((a,b)=>byName(a.name,b.name));
   const box=$('chips'); box.innerHTML='';
   people.forEach((p,k)=>{
     const b=document.createElement('button'); b.type='button'; b.className='chip';
@@ -284,7 +286,7 @@ function renderChips(){
     box.appendChild(b);
   });
   const t=$('teamChips'); t.innerHTML='';
-  TEAM.forEach(n=>{const d=document.createElement('div'); d.className='chip team'; d.textContent=n; t.appendChild(d);});
+  TEAM.slice().sort(byName).forEach(n=>{const d=document.createElement('div'); d.className='chip team'; d.textContent=n; t.appendChild(d);});
   $('count').textContent='В игре: '+people.filter(p=>p.here).length;
 }
 function addPerson(){
